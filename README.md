@@ -90,8 +90,8 @@ When you fork or create a repo from this template, run `pnpm run init:project --
 - `scripts/progress-append-only-check.mjs` enforces append-only `progress.md` changes in pre-commit.
 - `scripts/docs-list.mjs` validates docs front matter (`summary`, `read_when`) and prints a docs index without depending on `tsx`.
 - `scripts/native-deps.mjs` and `scripts/preflight-native-deps.mjs` fail fast when native dependencies do not match the current machine.
-- `scripts/test/*.test.mjs` are root regression tests that `npm test` runs before workspace tests; they cover the pre-commit hook, version bumps, release safeguards, Cloudflare binding type generation, the CI gate configuration, and repository automation (the `progress.md` append-only check and parallel-branch merge, `scripts/sync-versions.js`, docs front-matter validation, `scripts/committer`, and the offline vendored-file verifier).
-- `apps/web/scripts/cloudflare-typegen.mjs` regenerates `apps/web/cloudflare-env.d.ts` from `apps/web/wrangler.jsonc` through `npm run typegen:cloudflare`.
+- `scripts/test/*.test.mjs` are root regression tests (`pnpm run test:repo`) that `pnpm test` runs alongside workspace app tests (`pnpm run test:app`); they cover the pre-commit hook, version bumps, release safeguards, fork initialization, Cloudflare binding type generation, the CI gate configuration, and repository automation (the `progress.md` append-only check and parallel-branch merge, `scripts/sync-versions.js`, docs front-matter validation, `scripts/committer`, and the offline vendored-file verifier).
+- `apps/web/scripts/cloudflare-typegen.mjs` regenerates `apps/web/cloudflare-env.d.ts` from `apps/web/wrangler.jsonc` through `pnpm run typegen:cloudflare`.
 - `.agents/skills/` is the single skill directory that agent harnesses discover; `.claude/skills` is a tracked symlink to it. It holds the vendored packs plus the local workflow skills `/pickup`, `/handoff`, `/build-feature`, `/fix`, `/pstack-work`, and `/ship`.
 - `.mcp.json` configures the `chrome-devtools` MCP server with memory debugging enabled for heap-snapshot capture.
 - `scripts/pr-size.mjs` warns when a pull request changes more than 1,500 authored lines.
@@ -114,29 +114,30 @@ PI Starter vendors only a small subset from each upstream source. The goal is to
 ### Agent Commands
 
 ```bash
-npm run doctor
-npm run docs:list
-npm run agent:check
-npm run skills:verify
-npm run skills:sync
-npm run skills:sync -- --manifest agent/skills-manifest.mattpocock.json
-npm run agent:verify-upstream
-npm run fallow:audit
-npm run reinstall:clean
-npm run preview:cloudflare
-npm run build:cloudflare
-npm run deploy:cloudflare
-npm run typegen:cloudflare
-npm run commit:selective -- "chore: message" "path/to/file"
-npm run commit:with-progress -- "chore: message" --learning "What changed and why it matters." -- "path/to/file"
-npm run release:patch -- --learning "What we learned from this release."
-npm run release:tag
-npm run release:tag -- --publish
+pnpm run doctor
+pnpm run docs:list
+pnpm run agent:check
+pnpm run skills:verify
+pnpm run skills:sync
+pnpm run skills:sync --manifest agent/skills-manifest.mattpocock.json
+pnpm run agent:verify-upstream
+pnpm run fallow:audit
+pnpm run reinstall:clean
+pnpm run init:project --name my-app
+pnpm run preview:cloudflare
+pnpm run build:cloudflare
+pnpm run deploy:cloudflare
+pnpm run typegen:cloudflare
+pnpm run commit:selective "chore: message" "path/to/file"
+pnpm run commit:with-progress "chore: message" --learning "What changed and why it matters." -- "path/to/file"
+pnpm run release:patch --learning "What we learned from this release."
+pnpm run release:tag
+pnpm run release:tag --publish
 ```
 
-`agent:check` and `skills:verify` work offline. `agent:check` validates the agent symlinks, checks that the npm scripts referenced in `AGENTS.md` exist, and verifies vendored files against the manifest hashes. `agent:verify-upstream` also checks those hashes against the pinned GitHub commits. `skills:sync` and `agent:verify-upstream` cover every manifest by default. Pass `-- --manifest <path>` to target one.
+`agent:check` and `skills:verify` work offline. `agent:check` validates the agent symlinks, checks that the pnpm scripts referenced in `AGENTS.md` exist, and verifies vendored files against the manifest hashes. `agent:verify-upstream` also checks those hashes against the pinned GitHub commits. `skills:sync` and `agent:verify-upstream` cover every manifest by default. Pass `--manifest <path>` to target one.
 
-Releases go through a pull request like any other change. On clean `main` matching `origin/main`, `npm run release:<patch|minor|major> -- --learning "..."` bumps versions on a `release/vX.Y.Z` branch, refuses a version whose tag already exists, validates the bumped tree, and makes one signed `chore(release): vX.Y.Z` commit. Push that branch to `origin` and open a pull request. After the pull request merges, run `npm run release:tag` from any clean checkout: it fetches `origin/main`, tags the merged `chore(release)` commit found there, and pushes only the tag. Rerunning it is safe. Add `-- --publish` to publish packages; that requires the checkout to be at the release commit. Nothing pushes `main` directly, so releases pass the same CI and DCO checks as every other change.
+Releases go through a pull request like any other change. On clean `main` matching `origin/main`, `pnpm run release:<patch|minor|major> --learning "..."` bumps versions on a `release/vX.Y.Z` branch, refuses a version whose tag already exists, validates the bumped tree, and makes one signed `chore(release): vX.Y.Z` commit. Push that branch to `origin` and open a pull request. After the pull request merges, run `pnpm run release:tag` from any clean checkout: it fetches `origin/main`, tags the merged `chore(release)` commit found there, and pushes only the tag. Rerunning it is safe. Add `--publish` to publish packages; that requires the checkout to be at the release commit. Nothing pushes `main` directly, so releases pass the same CI and DCO checks as every other change.
 
 ## Resources
 
@@ -144,7 +145,7 @@ Tooling and vendored skills this starter builds on:
 
 - [TStack](https://github.com/t3dotgg/tstack) provides PR review and monitoring skills.
 - [PStack](https://github.com/cursor/plugins/tree/main/pstack) provides engineering guidance for implementation and verification.
-- [Fallow](https://github.com/fallow-rs/fallow) - pinned Rust-native analysis for unused code, circular dependencies, duplication, and complexity. `npm run fallow:audit` gates only findings introduced relative to `origin/main`; GitHub Actions performs the equivalent pull-request-aware audit.
+- [Fallow](https://github.com/fallow-rs/fallow) - pinned Rust-native analysis for unused code, circular dependencies, duplication, and complexity. `pnpm run fallow:audit` gates only findings introduced relative to `origin/main`; GitHub Actions runs the equivalent pull-request-aware audit inline inside `Validation`.
 - [TanStack Start hosting](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) describes deployment options for the app.
 - [memory-leak-debugging skill](https://github.com/ChromeDevTools/chrome-devtools-mcp/tree/main/skills/memory-leak-debugging) from the Chrome DevTools team - vendored agent skill for diagnosing frontend and Node.js memory leaks with heap snapshots. It requires the [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) server configured in [`.mcp.json`](./.mcp.json).
 

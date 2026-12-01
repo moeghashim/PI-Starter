@@ -16,14 +16,14 @@ The same app can deploy to Vercel, Cloudflare Workers (`docs/deploying-to-cloudf
 
 - Framework preset: detected automatically (TanStack Start with Nitro)
 - Root directory: `apps/web`
-- Install command: `npm install`
-- Build command: `npm run build`
+- Install command: `pnpm install --frozen-lockfile`
+- Build command: `pnpm run build`
 
 ## Build Quality Gates
 
-Vercel builds are deploy packaging only. `vite build` does not type-check or lint; GitHub Actions owns those through `npm run check`, `npm test`, `npm run agent:check`, and a Fallow audit on pull requests. CI also runs `npm run build -w @pi-starter/web`, the same Nitro build Vercel runs.
+Vercel builds are deploy packaging only. `vite build` does not type-check or lint; GitHub Actions owns those through `pnpm run check`, `pnpm test`, `pnpm run agent:check`, and a Fallow audit on pull requests. CI also runs `pnpm --filter @pi-starter/web run build`, the same Nitro build Vercel runs.
 
-Protect `main` by requiring `Required checks` and `DCO` before merge; `Required checks` aggregates the validation, web build, and Fallow jobs.
+Protect `main` by requiring `Required checks` and `DCO` before merge; `Required checks` aggregates the validation and web build jobs.
 
 ## Environment Variables
 
