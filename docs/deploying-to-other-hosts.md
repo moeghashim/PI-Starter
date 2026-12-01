@@ -7,13 +7,13 @@ read_when:
 
 # Deploying To Other Hosts
 
-`apps/web` builds with Nitro by default (`npm run build -w @pi-starter/web`). Nitro detects many hosts on its own, including Vercel, Netlify, and Railway, and otherwise follows the `NITRO_PRESET` environment variable. Cloudflare Workers uses Cloudflare's own Vite plugin instead; see `docs/deploying-to-cloudflare.md`.
+`apps/web` builds with Nitro by default (`pnpm --filter @pi-starter/web run build`). Nitro detects many hosts on its own, including Vercel, Netlify, and Railway, and otherwise follows the `NITRO_PRESET` environment variable. Cloudflare Workers uses Cloudflare's own Vite plugin instead; see `docs/deploying-to-cloudflare.md`.
 
 ## Self-Hosting On Node.js
 
 ```bash
-npm run build -w @pi-starter/web
-npm run start -w @pi-starter/web
+pnpm --filter @pi-starter/web run build
+pnpm --filter @pi-starter/web run start
 ```
 
 `start` runs `node .output/server/index.mjs`. Set `PORT` to change the listening port.
@@ -23,7 +23,7 @@ npm run start -w @pi-starter/web
 Set the preset for the build when the host is not detected automatically, for example:
 
 ```bash
-NITRO_PRESET=bun npm run build -w @pi-starter/web
+NITRO_PRESET=bun pnpm --filter @pi-starter/web run build
 ```
 
 See the Nitro deploy docs for the preset list and each provider's settings. Nitro 3 is still a release candidate and is pinned to an exact version in `apps/web/package.json`; review its release notes before bumping it.

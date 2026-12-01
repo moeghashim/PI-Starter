@@ -12,20 +12,20 @@ Deploy `apps/web` to Cloudflare Workers with Cloudflare's Vite plugin, the offic
 
 The same app can deploy to Cloudflare, Vercel (`docs/deploying-to-vercel.md`), and other hosts (`docs/deploying-to-other-hosts.md`) at the same time. The Cloudflare commands are:
 
-- Deploy: `npm run deploy:cloudflare`
-- Preview in the Workers runtime: `npm run preview:cloudflare`
-- Build only: `npm run build:cloudflare`
+- Deploy: `pnpm run deploy:cloudflare`
+- Preview in the Workers runtime: `pnpm run preview:cloudflare`
+- Build only: `pnpm run build:cloudflare`
 
 There is intentionally no generic root `deploy` script.
 
 ## Project Settings
 
-Cloudflare Workers Builds should run from the repository root so npm workspaces and the root lockfile are available.
+Cloudflare Workers Builds should run from the repository root so pnpm workspaces and the root lockfile are available.
 
 - Product: Workers
 - Root directory: repository root
-- Install command: `npm ci`
-- Deploy command: `npm run deploy:cloudflare`
+- Install command: `pnpm install --frozen-lockfile`
+- Deploy command: `pnpm run deploy:cloudflare`
 - Worker configuration: `apps/web/wrangler.jsonc`
 
 The Worker name configured in the Cloudflare dashboard must match `pi-starter-web` from `apps/web/wrangler.jsonc`. Forks should rename both together.
@@ -37,28 +37,28 @@ The Worker name configured in the Cloudflare dashboard must match `pi-starter-we
 Use the Vite dev server for daily development:
 
 ```bash
-npm run dev -w @pi-starter/web
+pnpm run dev
 ```
 
 Preview the production bundle in the Workers runtime before relying on Worker-specific behavior:
 
 ```bash
-npm run preview:cloudflare
+pnpm run preview:cloudflare
 ```
 
 Deploy manually when Workers Builds is not responsible for deployment:
 
 ```bash
-npm run deploy:cloudflare
+pnpm run deploy:cloudflare
 ```
 
 Regenerate binding types after changing `apps/web/wrangler.jsonc`:
 
 ```bash
-npm run typegen:cloudflare
+pnpm run typegen:cloudflare
 ```
 
-`npm run typegen:cloudflare` runs `apps/web/scripts/cloudflare-typegen.mjs`, which generates `apps/web/cloudflare-env.d.ts` through the Wrangler type-generation API from the bindings in `apps/web/wrangler.jsonc` while ignoring the `main` entrypoint. Plain `wrangler types` embeds a `GlobalProps` import of the Worker entry whenever it resolves, so the wrapper drops `main` and keeps the committed file identical whether or not a build ran first. The wrapper also generates from an isolated temporary copy of the config with Wrangler's `.env` and `process.env` secret inference disabled, so local `.dev.vars`, `.env`, and shell secrets never appear in the committed file; only bindings and `vars` declared in `apps/web/wrangler.jsonc` are typed. `npm test` regenerates the types with and without build output, with synthetic `.dev.vars`, `.env`, and process-environment secrets, and with fixture bindings and `vars`, and fails when the output differs, imports build output, leaks a secret name, drops a declared binding, or drifts from the committed file.
+`pnpm run typegen:cloudflare` runs `apps/web/scripts/cloudflare-typegen.mjs`, which generates `apps/web/cloudflare-env.d.ts` through the Wrangler type-generation API from the bindings in `apps/web/wrangler.jsonc` while ignoring the `main` entrypoint. Plain `wrangler types` embeds a `GlobalProps` import of the Worker entry whenever it resolves, so the wrapper drops `main` and keeps the committed file identical whether or not a build ran first. The wrapper also generates from an isolated temporary copy of the config with Wrangler's `.env` and `process.env` secret inference disabled, so local `.dev.vars`, `.env`, and shell secrets never appear in the committed file; only bindings and `vars` declared in `apps/web/wrangler.jsonc` are typed. `pnpm test` regenerates the types with and without build output, with synthetic `.dev.vars`, `.env`, and process-environment secrets, and with fixture bindings and `vars`, and fails when the output differs, imports build output, leaks a secret name, drops a declared binding, or drifts from the committed file.
 
 The generated `apps/web/cloudflare-env.d.ts` contains binding declarations only. Shared app code uses browser types. Node tooling has a separate TypeScript project. If a fork adds Worker-only source, check that code in a separate TypeScript project with runtime types generated from its Wrangler configuration. Test changes to the compatibility date or flags in Workers preview.
 
@@ -66,13 +66,13 @@ The generated `apps/web/cloudflare-env.d.ts` contains binding declarations only.
 
 Cloudflare deploys are packaging steps. `vite build` does not type-check or lint; keep formatting, linting, types, tests, agent checks, and Fallow auditing in the repository validation flow.
 
-CI's `Web builds` job runs `npm run build:cloudflare` on Ubuntu; this does not deploy or require Cloudflare credentials. Protect `main` by requiring `Required checks` and `DCO` before merge; `Required checks` aggregates the validation, web build, and Fallow jobs. The packaging check does not replace local Workers-runtime preview when changing runtime behavior.
+CI's `Web builds` job runs `pnpm run build:cloudflare` on Ubuntu; this does not deploy or require Cloudflare credentials. Protect `main` by requiring `Required checks` and `DCO` before merge; `Required checks` aggregates the validation and web build jobs. The packaging check does not replace local Workers-runtime preview when changing runtime behavior.
 
 ## Environment Variables And Bindings
 
 Configure build-time variables and secrets in Workers Builds. Configure runtime variables, secrets, and bindings on the Worker.
 
-Start with no additional bindings. After adding D1, KV, R2, Queues, Durable Objects, or service bindings, update `apps/web/wrangler.jsonc` and run `npm run typegen:cloudflare`.
+Start with no additional bindings. After adding D1, KV, R2, Queues, Durable Objects, or service bindings, update `apps/web/wrangler.jsonc` and run `pnpm run typegen:cloudflare`.
 
 ## Database Deployments
 
@@ -86,7 +86,7 @@ Before shipping `apps/web`, inspect the diff for schema, migration, ORM configur
 2. Push the committed feature branch to `origin` and open a GitHub pull request
 3. Wait for `Required checks` and `DCO` to pass, then merge to `main`
 4. Run any required database deployment
-5. Let Workers Builds run `npm run deploy:cloudflare`, or deploy manually
+5. Let Workers Builds run `pnpm run deploy:cloudflare`, or deploy manually
 6. Verify the deployed app and database are compatible
 
 ## References

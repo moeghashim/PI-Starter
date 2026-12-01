@@ -16,6 +16,6 @@ Local workflow skills are stored under `.agents/skills/<name>/SKILL.md`, next to
 - `/pstack-work` guides development and verification across agent hosts.
 - `/full-stop` runs the TStack PR workflow and leaves the PR open. Follow the repository rules in `docs/agent-workflow.md`.
 - `/ship` guides solo app deployment or package release. Invoke it explicitly.
-- `npm run pr:size -- origin/main` reports authored changed lines and warns above 1,500.
+- `pnpm run pr:size origin/main` reports authored changed lines and warns above 1,500.
 
 TStack skills are vendored. Edit their manifest to update them. The repository owns the other workflow skills listed here.
