@@ -27,6 +27,12 @@
 - Prefer render-time derivation, event handlers, and framework data loading over effects.
 - `useMountEffect` is the only allowed mount-only escape hatch for synchronizing with an external system.
 
+## Testing Rules
+- Assert behavior and semantic state (`data-*`, `aria-*`, roles, visible text, HTTP status) rather than computed CSS pixel values (`toHaveCSS`) that break on visual polish.
+- Do not multiply full interaction E2E suites across every `locale × theme` permutation; run interaction specs once in the default locale/theme and cover RTL/dark mode with a fast smoke spec.
+- Validate links and routes dynamically from the rendered source instead of duplicating hardcoded route lists inside tests.
+- Run targeted E2E specs locally for every page or component you change before pushing, and shard large E2E suites in CI separately from fast checks.
+
 ## Commands
 - Dev server: `pnpm run dev`. App tests: `pnpm run test:app`. Repo tests: `pnpm run test:repo`. Full tests: `pnpm test`. Worker build: `pnpm run build:cloudflare`.
 - Fork initialization: `pnpm run init:project --name <slug>`.
