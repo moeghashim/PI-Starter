@@ -29,7 +29,7 @@ read_when:
 ## Validate
 
 1. Run `pnpm run check` for read-only code quality validation. Use `pnpm run fix` explicitly to apply fixes, then review the diff.
-2. Run `pnpm run test:app` for fast inner-loop feedback and `pnpm test` for full test coverage.
+2. Run `pnpm run test:app` for fast inner-loop feedback and `pnpm test` for full test coverage. When a fork adds E2E tests, run the targeted spec(s) for changed pages/components locally before pushing rather than waiting on full CI.
 3. Run `pnpm run fallow:audit` to reject newly introduced dead code, duplication, and complexity findings relative to `origin/main`.
 4. Run `pnpm run agent:check` before ship or handoff to validate docs, AGENTS structure, and vendored file integrity across all skill packs. It runs offline; CI also runs `pnpm run agent:verify-upstream` when skills/manifests change, on pushes to `main`, and on its weekly schedule.
 
